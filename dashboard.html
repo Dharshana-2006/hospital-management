@@ -1,0 +1,122 @@
+{% extends 'adminpanel/admin_base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard - HealthPlus Hospital{% endblock %}
+
+{% block admin_content %}
+<h1>Admin Dashboard</h1>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <i class="fa-solid fa-hospital-user"></i>
+        <div><div class="stat-number">{{ total_patients }}</div><div class="stat-label">Total Patients</div></div>
+    </div>
+    <div class="stat-card">
+        <i class="fa-solid fa-user-doctor"></i>
+        <div><div class="stat-number">{{ total_doctors }}</div><div class="stat-label">Total Doctors</div></div>
+    </div>
+    <div class="stat-card">
+        <i class="fa-solid fa-calendar-check"></i>
+        <div><div class="stat-number">{{ total_appointments }}</div><div class="stat-label">Total Appointments</div></div>
+    </div>
+    <div class="stat-card">
+        <i class="fa-solid fa-indian-rupee-sign"></i>
+        <div><div class="stat-number">₹{{ total_revenue }}</div><div class="stat-label">Revenue (Paid Bills)</div></div>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="chart-grid">
+    <div class="chart-card">
+        <h3>Appointments by Status</h3>
+        <canvas id="statusChart"></canvas>
+    </div>
+    <div class="chart-card">
+        <h3>Revenue - Last 6 Months</h3>
+        <canvas id="revenueChart"></canvas>
+    </div>
+</div>
+
+<!-- Today's appointments -->
+<h2 class="section-title" style="text-align:left; font-size:1.3rem;">Today's Appointments</h2>
+{% if today_appointments %}
+<div class="data-table-wrapper">
+    <table class="data-table">
+        <thead><tr><th>Patient</th><th>Doctor</th><th>Time</th><th>Status</th></tr></thead>
+        <tbody>
+            {% for appt in today_appointments %}
+            <tr>
+                <td>{{ appt.patient.full_name }}</td>
+                <td>{{ appt.doctor }}</td>
+                <td>{{ appt.appointment_time }}</td>
+                <td><span class="badge badge-{{ appt.status }}">{{ appt.get_status_display }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state"><i class="fa-solid fa-calendar-xmark"></i><p>No appointments scheduled for today.</p></div>
+{% endif %}
+
+<!-- Recent activity -->
+<h2 class="section-title" style="text-align:left; font-size:1.3rem; margin-top:36px;">Recent Activity</h2>
+{% if recent_activities %}
+<div class="timeline">
+    {% for appt in recent_activities %}
+    <div class="timeline-item">
+        <h4>{{ appt.patient.full_name }} booked with {{ appt.doctor }} - <span class="badge badge-{{ appt.status }}">{{ appt.get_status_display }}</span></h4>
+        <div class="timeline-meta">{{ appt.created_at|date:"d M Y, h:i A" }}</div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state"><i class="fa-solid fa-clock-rotate-left"></i><p>No activity yet.</p></div>
+{% endif %}
+
+{{ status_labels|json_script:"status-labels" }}
+{{ status_values|json_script:"status-values" }}
+{{ revenue_labels|json_script:"revenue-labels" }}
+{{ revenue_values|json_script:"revenue-values" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+    // Read the chart data that was safely serialized by Django's
+    // json_script filter above (this avoids any risk of broken JS from
+    // special characters in the data).
+    const statusLabels = JSON.parse(document.getElementById('status-labels').textContent);
+    const statusValues = JSON.parse(document.getElementById('status-values').textContent);
+    const revenueLabels = JSON.parse(document.getElementById('revenue-labels').textContent);
+    const revenueValues = JSON.parse(document.getElementById('revenue-values').textContent);
+
+    new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: statusLabels,
+            datasets: [{
+                data: statusValues,
+                backgroundColor: ['#F59E0B', '#10B981', '#EF4444', '#6B7280', '#1D4ED8', '#8B5CF6'],
+            }],
+        },
+        options: { plugins: { legend: { position: 'bottom' } } },
+    });
+
+    new Chart(document.getElementById('revenueChart'), {
+        type: 'line',
+        data: {
+            labels: revenueLabels,
+            datasets: [{
+                label: 'Revenue (₹)',
+                data: revenueValues,
+                borderColor: '#1D4ED8',
+                backgroundColor: 'rgba(29,78,216,0.1)',
+                tension: 0.3,
+                fill: true,
+            }],
+        },
+        options: { plugins: { legend: { display: false } } },
+    });
+</script>
+{% endblock %}

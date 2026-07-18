@@ -1,0 +1,63 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}HealthPlus Hospital - Home{% endblock %}
+
+{% block content %}
+
+<!-- Hero section (from your original hero section in about.html) -->
+<section class="hero">
+    <div class="hero-text">
+        <h1>Better <span>Health</span>, Better <span>Life</span></h1>
+        <p>We are here to serve you with the best medical care, powered by
+           experienced doctors and modern facilities.</p>
+        <div class="hero-buttons">
+            <a href="{% url 'core:appointment' %}" class="btn btn-primary">Book Appointment</a>
+            <a href="{% url 'core:about' %}" class="btn btn-outline">Learn More</a>
+        </div>
+    </div>
+</section>
+
+<!-- Services preview -->
+<section class="section">
+    <h2 class="section-title">Our Services</h2>
+    <div class="card-grid">
+        {% for service in services %}
+        <div class="card">
+            <i class="fa-solid fa-{{ service.icon }} card-icon"></i>
+            <h3>{{ service.name }}</h3>
+            <p>{{ service.description }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Featured doctors preview -->
+<section class="section alt-bg">
+    <h2 class="section-title">Our Doctors</h2>
+    <div class="card-grid">
+        {% for doctor in doctors %}
+        <div class="card doctor-card">
+            <div class="doctor-avatar">
+                <i class="fa-solid fa-user-doctor"></i>
+            </div>
+            <h3>{{ doctor.name }}</h3>
+            <p class="specialization">{{ doctor.specialization }}</p>
+            <p>{{ doctor.bio }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Health Tip of the Day (simple static tip for now - can be made dynamic later) -->
+<section class="section">
+    <div class="health-tip-card">
+        <i class="fa-solid fa-lightbulb"></i>
+        <div>
+            <h4>Health Tip of the Day</h4>
+            <p>{{ health_tip }}</p>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

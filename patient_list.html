@@ -1,0 +1,43 @@
+{% extends 'adminpanel/admin_base.html' %}
+
+{% block title %}Manage Patients - HealthPlus Hospital{% endblock %}
+
+{% block admin_content %}
+<div class="page-header-row">
+    <h1 style="margin:0;">Patients</h1>
+    <a href="{% url 'adminpanel:patient_add' %}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add Patient</a>
+</div>
+
+<form method="get" class="filter-bar">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search by name, patient ID or phone">
+    <button type="submit" class="btn btn-outline">Search</button>
+</form>
+
+{% if patients %}
+<div class="data-table-wrapper">
+    <table class="data-table">
+        <thead>
+            <tr><th>Patient ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Phone</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+            {% for patient in patients %}
+            <tr>
+                <td>{{ patient.patient_id }}</td>
+                <td>{{ patient.full_name }}</td>
+                <td>{{ patient.age }}</td>
+                <td>{{ patient.get_gender_display }}</td>
+                <td>{{ patient.phone }}</td>
+                <td class="action-links">
+                    <a href="{% url 'adminpanel:patient_edit' patient.pk %}" class="action-link">Edit</a>
+                    <a href="{% url 'adminpanel:patient_delete' patient.pk %}" class="action-link danger">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state"><i class="fa-solid fa-hospital-user"></i><p>No patients found.</p></div>
+{% endif %}
+{% include 'core/_pagination.html' %}
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'adminpanel/admin_base.html' %}
+
+{% block title %}Manage Appointments - HealthPlus Hospital{% endblock %}
+
+{% block admin_content %}
+<div class="page-header-row">
+    <h1 style="margin:0;">Appointments</h1>
+    <a href="{% url 'adminpanel:appointment_calendar' %}" class="btn btn-outline"><i class="fa-solid fa-calendar-days"></i> Calendar View</a>
+</div>
+
+<form method="get" class="filter-bar">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search by patient or doctor">
+    <select name="status">
+        <option value="">All Statuses</option>
+        {% for value, label in status_choices %}
+        <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-outline">Filter</button>
+</form>
+
+{% if appointments %}
+<div class="data-table-wrapper">
+    <table class="data-table">
+        <thead>
+            <tr><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+            {% for appt in appointments %}
+            <tr>
+                <td>{{ appt.patient.full_name }}</td>
+                <td>{{ appt.doctor }}</td>
+                <td>{{ appt.appointment_date }}</td>
+                <td>{{ appt.appointment_time }}</td>
+                <td><span class="badge badge-{{ appt.status }}">{{ appt.get_status_display }}</span></td>
+                <td class="action-links">
+                    {% if appt.status == 'pending' %}
+                    <form method="post" action="{% url 'adminpanel:appointment_approve' appt.pk %}" class="inline-form">
+                        {% csrf_token %}<button type="submit" class="action-link" style="background:none;border:none;cursor:pointer;font-family:inherit;">Approve</button>
+                    </form>
+                    <form method="post" action="{% url 'adminpanel:appointment_reject' appt.pk %}" class="inline-form">
+                        {% csrf_token %}<button type="submit" class="action-link danger" style="background:none;border:none;cursor:pointer;font-family:inherit;">Reject</button>
+                    </form>
+                    {% endif %}
+                    <a href="{% url 'adminpanel:appointment_edit' appt.pk %}" class="action-link">Edit</a>
+                    <a href="{% url 'adminpanel:prescription_form' appt.pk %}" class="action-link">Prescription</a>
+                    <a href="{% url 'adminpanel:bill_add_for_appointment' appt.pk %}" class="action-link">Add Bill</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state"><i class="fa-solid fa-calendar-xmark"></i><p>No appointments found.</p></div>
+{% endif %}
+{% include 'core/_pagination.html' %}
+{% endblock %}

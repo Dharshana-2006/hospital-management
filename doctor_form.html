@@ -1,0 +1,61 @@
+{% extends 'adminpanel/admin_base.html' %}
+
+{% block title %}{% if doctor %}Edit{% else %}Add{% endif %} Doctor - HealthPlus Hospital{% endblock %}
+
+{% block admin_content %}
+<h1>{% if doctor %}Edit Doctor{% else %}Add New Doctor{% endif %}</h1>
+
+<div class="form-card">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="{{ form.name.id_for_label }}">Full Name</label>
+            {{ form.name }}
+        </div>
+        <div class="form-row form-group">
+            <div>
+                <label for="{{ form.specialization.id_for_label }}">Specialization</label>
+                {{ form.specialization }}
+            </div>
+            <div>
+                <label for="{{ form.department.id_for_label }}">Department</label>
+                {{ form.department }}
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="{{ form.qualification.id_for_label }}">Qualification</label>
+            {{ form.qualification }}
+        </div>
+        <div class="form-row form-group">
+            <div>
+                <label for="{{ form.experience_years.id_for_label }}">Experience (years)</label>
+                {{ form.experience_years }}
+            </div>
+            <div>
+                <label for="{{ form.consultation_fee.id_for_label }}">Consultation Fee (₹)</label>
+                {{ form.consultation_fee }}
+            </div>
+        </div>
+        <div class="form-row form-group">
+            <div>
+                <label for="{{ form.phone.id_for_label }}">Phone</label>
+                {{ form.phone }}
+            </div>
+            <div>
+                <label for="{{ form.email.id_for_label }}">Email</label>
+                {{ form.email }}
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="{{ form.photo.id_for_label }}">Photo (optional)</label>
+            {{ form.photo }}
+        </div>
+        <div class="form-group checkbox-row">
+            {{ form.is_available }}
+            <label for="{{ form.is_available.id_for_label }}" style="font-weight:400;">Currently available for appointments</label>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Doctor</button>
+        <a href="{% url 'adminpanel:doctor_list' %}" class="btn btn-outline">Cancel</a>
+    </form>
+</div>
+{% endblock %}

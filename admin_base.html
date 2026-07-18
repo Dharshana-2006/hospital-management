@@ -1,0 +1,61 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="admin-layout">
+
+    <!-- ===================== ADMIN SIDEBAR ===================== -->
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar-header">
+            <i class="fa-solid fa-user-shield"></i>
+            <div>
+                <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+                <span>Administrator</span>
+            </div>
+        </div>
+        <nav class="admin-nav">
+            <a href="{% url 'adminpanel:dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                <i class="fa-solid fa-gauge"></i> Dashboard
+            </a>
+            <a href="{% url 'adminpanel:patient_list' %}" class="{% if 'patient' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="fa-solid fa-hospital-user"></i> Patients
+            </a>
+            <a href="{% url 'adminpanel:doctor_list' %}" class="{% if 'doctor' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="fa-solid fa-user-doctor"></i> Doctors
+            </a>
+            <a href="{% url 'adminpanel:department_list' %}" class="{% if 'department' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="fa-solid fa-building"></i> Departments
+            </a>
+            <a href="{% url 'adminpanel:appointment_list' %}" class="{% if request.resolver_match.url_name == 'appointment_list' %}active{% endif %}">
+                <i class="fa-solid fa-calendar-check"></i> Appointments
+            </a>
+            <a href="{% url 'adminpanel:appointment_calendar' %}" class="{% if request.resolver_match.url_name == 'appointment_calendar' %}active{% endif %}">
+                <i class="fa-solid fa-calendar-days"></i> Calendar
+            </a>
+            <a href="{% url 'adminpanel:bill_list' %}" class="{% if 'bill' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="fa-solid fa-file-invoice-dollar"></i> Billing
+            </a>
+            <a href="{% url 'adminpanel:reports' %}" class="{% if request.resolver_match.url_name == 'reports' %}active{% endif %}">
+                <i class="fa-solid fa-chart-line"></i> Reports
+            </a>
+            <a href="{% url 'adminpanel:profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+                <i class="fa-solid fa-id-badge"></i> Profile
+            </a>
+            <a href="{% url 'adminpanel:change_password' %}" class="{% if request.resolver_match.url_name == 'change_password' %}active{% endif %}">
+                <i class="fa-solid fa-key"></i> Change Password
+            </a>
+            <form method="post" action="{% url 'accounts:logout' %}">
+    {% csrf_token %}
+    <button type="submit">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+    </button>
+</form>
+        </nav>
+    </aside>
+
+    <!-- ===================== ADMIN PAGE CONTENT ===================== -->
+    <section class="admin-content">
+        {% block admin_content %}{% endblock %}
+    </section>
+
+</div>
+{% endblock %}

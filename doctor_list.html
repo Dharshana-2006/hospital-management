@@ -1,0 +1,49 @@
+{% extends 'adminpanel/admin_base.html' %}
+
+{% block title %}Manage Doctors - HealthPlus Hospital{% endblock %}
+
+{% block admin_content %}
+<div class="page-header-row">
+    <h1 style="margin:0;">Doctors</h1>
+    <a href="{% url 'adminpanel:doctor_add' %}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add Doctor</a>
+</div>
+
+<form method="get" class="filter-bar">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search by name, specialization or department">
+    <button type="submit" class="btn btn-outline">Search</button>
+</form>
+
+{% if doctors %}
+<div class="data-table-wrapper">
+    <table class="data-table">
+        <thead>
+            <tr><th>Name</th><th>Specialization</th><th>Department</th><th>Experience</th><th>Available</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+            {% for doctor in doctors %}
+            <tr>
+                <td>{{ doctor.name }}</td>
+                <td>{{ doctor.specialization }}</td>
+                <td>{{ doctor.department|default:"-" }}</td>
+                <td>{{ doctor.experience_years }} yrs</td>
+                <td>
+                    {% if doctor.is_available %}
+                        <span class="badge badge-approved">Available</span>
+                    {% else %}
+                        <span class="badge badge-cancelled">Unavailable</span>
+                    {% endif %}
+                </td>
+                <td class="action-links">
+                    <a href="{% url 'adminpanel:doctor_edit' doctor.pk %}" class="action-link">Edit</a>
+                    <a href="{% url 'adminpanel:doctor_delete' doctor.pk %}" class="action-link danger">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state"><i class="fa-solid fa-user-doctor"></i><p>No doctors found.</p></div>
+{% endif %}
+{% include 'core/_pagination.html' %}
+{% endblock %}

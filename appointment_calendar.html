@@ -1,0 +1,43 @@
+{% extends 'adminpanel/admin_base.html' %}
+{% load adminpanel_extras %}
+
+{% block title %}Appointment Calendar - HealthPlus Hospital{% endblock %}
+
+{% block admin_content %}
+<h1>Appointment Calendar</h1>
+
+<div class="calendar-header">
+    <a href="?year={{ prev_year }}&month={{ prev_month }}" class="btn btn-outline"><i class="fa-solid fa-chevron-left"></i> Prev</a>
+    <h2 style="margin:0; color:var(--color-primary-dark);">{{ current_month_name }}</h2>
+    <a href="?year={{ next_year }}&month={{ next_month }}" class="btn btn-outline">Next <i class="fa-solid fa-chevron-right"></i></a>
+</div>
+
+<div class="calendar-grid">
+    <div class="calendar-weekday">Sun</div>
+    <div class="calendar-weekday">Mon</div>
+    <div class="calendar-weekday">Tue</div>
+    <div class="calendar-weekday">Wed</div>
+    <div class="calendar-weekday">Thu</div>
+    <div class="calendar-weekday">Fri</div>
+    <div class="calendar-weekday">Sat</div>
+
+    {% for week in month_days %}
+        {% for day in week %}
+        <div class="calendar-day {% if day.month != this_month %}other-month{% endif %} {% if day == today %}today{% endif %}">
+            <div class="calendar-day-number">{{ day.day }}</div>
+            {% if day.month == this_month %}
+                {% with day_appts=appointments_by_day|get_item:day.day %}
+                    {% for appt in day_appts %}
+                        <span class="calendar-appt-pill" title="{{ appt.patient.full_name }} with {{ appt.doctor }} ({{ appt.get_status_display }})">
+                            {{ appt.appointment_time|time:"H:i" }} {{ appt.patient.full_name }}
+                        </span>
+                    {% endfor %}
+                {% endwith %}
+            {% endif %}
+        </div>
+        {% endfor %}
+    {% endfor %}
+</div>
+
+<p class="helptext" style="margin-top:16px;">Hover over an appointment to see the doctor and status. Manage bookings from the <a href="{% url 'adminpanel:appointment_list' %}">Appointments list</a>.</p>
+{% endblock %}

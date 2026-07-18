@@ -1,0 +1,33 @@
+{% extends 'adminpanel/admin_base.html' %}
+
+{% block title %}Manage Departments - HealthPlus Hospital{% endblock %}
+
+{% block admin_content %}
+<div class="page-header-row">
+    <h1 style="margin:0;">Departments</h1>
+    <a href="{% url 'adminpanel:department_add' %}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add Department</a>
+</div>
+
+{% if departments %}
+<div class="data-table-wrapper">
+    <table class="data-table">
+        <thead><tr><th>Name</th><th>Description</th><th>Doctors</th><th>Actions</th></tr></thead>
+        <tbody>
+            {% for dept in departments %}
+            <tr>
+                <td>{{ dept.name }}</td>
+                <td>{{ dept.description|truncatewords:12|default:"-" }}</td>
+                <td>{{ dept.doctors.count }}</td>
+                <td class="action-links">
+                    <a href="{% url 'adminpanel:department_edit' dept.pk %}" class="action-link">Edit</a>
+                    <a href="{% url 'adminpanel:department_delete' dept.pk %}" class="action-link danger">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state"><i class="fa-solid fa-building"></i><p>No departments yet.</p></div>
+{% endif %}
+{% endblock %}

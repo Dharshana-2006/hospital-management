@@ -1,0 +1,90 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}HealthPlus Hospital{% endblock %}</title>
+
+    <!-- Google Font for a clean, modern look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icons (lightweight, no build step needed) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Our own stylesheet (merged + modernised from your original CSS files) -->
+    <link rel="stylesheet" href="{% static 'core/css/base.css' %}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- Simple loading screen - fades out once the page has fully loaded (see script.js) -->
+    <div id="loadingScreen"><div class="spinner"></div></div>
+
+    <!-- ===================== NAVBAR ===================== -->
+    <header class="navbar">
+        <div class="navbar-inner">
+            <a href="{% url 'core:home' %}" class="logo">
+                <i class="fa-solid fa-hospital"></i> HealthPlus
+            </a>
+
+            <nav class="nav-links" id="navLinks">
+                <a href="{% url 'core:home' %}" {% if request.resolver_match.url_name == 'home' %}class="active"{% endif %}>Home</a>
+                <a href="{% url 'core:about' %}" {% if request.resolver_match.url_name == 'about' %}class="active"{% endif %}>About</a>
+                <a href="{% url 'core:services' %}" {% if request.resolver_match.url_name == 'services' %}class="active"{% endif %}>Services</a>
+                <a href="{% url 'core:appointment' %}" {% if request.resolver_match.url_name == 'appointment' %}class="active"{% endif %}>Appointment</a>
+                <a href="{% url 'core:contact' %}" {% if request.resolver_match.url_name == 'contact' %}class="active"{% endif %}>Contact</a>
+
+                {% if user.is_authenticated %}
+                    {% if user.is_staff %}
+                        <a href="{% url 'adminpanel:dashboard' %}">Admin Dashboard</a>
+                    {% else %}
+                        <a href="{% url 'patientportal:dashboard' %}">My Dashboard</a>
+                    {% endif %}
+                    <a href="{% url 'accounts:logout' %}">Logout</a>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}">Login</a>
+                    <a href="{% url 'accounts:register' %}" class="nav-cta">Register</a>
+                {% endif %}
+            </nav>
+
+            <div class="navbar-actions">
+                <!-- Dark / light mode toggle button -->
+                <button id="themeToggle" class="icon-btn" title="Toggle dark / light mode">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <!-- Mobile hamburger menu -->
+                <button id="menuToggle" class="icon-btn mobile-only" title="Menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================== DJANGO MESSAGES (success/error banners) ===================== -->
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- ===================== PAGE CONTENT ===================== -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ===================== FOOTER ===================== -->
+    <footer class="site-footer">
+        <p>24/7 Support &nbsp;|&nbsp; Trusted Doctors &nbsp;|&nbsp; Modern Facilities</p>
+        <p><a href="{% url 'core:bmi_calculator' %}" style="color:#dbe6ff; text-decoration:underline;">BMI Calculator</a> &nbsp;|&nbsp; <a href="{% url 'core:contact' %}" style="color:#dbe6ff; text-decoration:underline;">Emergency Contact</a></p>
+        <p>&copy; {% now "Y" %} HealthPlus Hospital. All rights reserved.</p>
+    </footer>
+
+    <script src="{% static 'core/js/script.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

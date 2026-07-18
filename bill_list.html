@@ -1,0 +1,36 @@
+{% extends 'adminpanel/admin_base.html' %}
+
+{% block title %}Billing Management - HealthPlus Hospital{% endblock %}
+
+{% block admin_content %}
+<div class="page-header-row">
+    <h1 style="margin:0;">Billing</h1>
+    <a href="{% url 'adminpanel:bill_add' %}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add Bill</a>
+</div>
+
+{% if bills %}
+<div class="data-table-wrapper">
+    <table class="data-table">
+        <thead><tr><th>Bill #</th><th>Patient</th><th>Description</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+            {% for bill in bills %}
+            <tr>
+                <td>#{{ bill.id }}</td>
+                <td>{{ bill.appointment.patient.full_name }}</td>
+                <td>{{ bill.description|default:"Consultation" }}</td>
+                <td>₹{{ bill.amount }}</td>
+                <td><span class="badge badge-{{ bill.payment_status }}">{{ bill.get_payment_status_display }}</span></td>
+                <td class="action-links">
+                    <a href="{% url 'adminpanel:bill_edit' bill.pk %}" class="action-link">Edit</a>
+                    <a href="{% url 'adminpanel:bill_delete' bill.pk %}" class="action-link danger">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state"><i class="fa-solid fa-file-invoice-dollar"></i><p>No bills yet.</p></div>
+{% endif %}
+{% include 'core/_pagination.html' %}
+{% endblock %}

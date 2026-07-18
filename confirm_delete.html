@@ -1,0 +1,15 @@
+{% extends 'adminpanel/admin_base.html' %}
+
+{% block title %}Confirm Delete - HealthPlus Hospital{% endblock %}
+
+{% block admin_content %}
+<h1>Delete {{ type_label|title }}?</h1>
+<div class="form-card">
+    <p>Are you sure you want to delete <strong>{{ object }}</strong>? This action cannot be undone.</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn" style="background-color:#C0392B; color:#fff;">Yes, Delete</button>
+        <a href="javascript:history.back()" class="btn btn-outline">Cancel</a>
+    </form>
+</div>
+{% endblock %}

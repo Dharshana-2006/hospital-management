@@ -1,0 +1,41 @@
+{% extends 'adminpanel/admin_base.html' %}
+
+{% block title %}{% if patient %}Edit{% else %}Add{% endif %} Patient - HealthPlus Hospital{% endblock %}
+
+{% block admin_content %}
+<h1>{% if patient %}Edit Patient{% else %}Add New Patient{% endif %}</h1>
+
+<div class="form-card">
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="{{ form.full_name.id_for_label }}">Full Name</label>
+            {{ form.full_name }}
+        </div>
+        <div class="form-row form-group">
+            <div>
+                <label for="{{ form.age.id_for_label }}">Age</label>
+                {{ form.age }}
+            </div>
+            <div>
+                <label for="{{ form.gender.id_for_label }}">Gender</label>
+                {{ form.gender }}
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="{{ form.phone.id_for_label }}">Phone</label>
+            {{ form.phone }}
+        </div>
+        <div class="form-group">
+            <label for="{{ form.blood_group.id_for_label }}">Blood Group</label>
+            {{ form.blood_group }}
+        </div>
+        <div class="form-group">
+            <label for="{{ form.address.id_for_label }}">Address</label>
+            {{ form.address }}
+        </div>
+        <button type="submit" class="btn btn-primary">Save Patient</button>
+        <a href="{% url 'adminpanel:patient_list' %}" class="btn btn-outline">Cancel</a>
+    </form>
+</div>
+{% endblock %}

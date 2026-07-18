@@ -1,0 +1,67 @@
+{% extends 'adminpanel/admin_base.html' %}
+
+{% block title %}Reports - HealthPlus Hospital{% endblock %}
+
+{% block admin_content %}
+<h1>Reports Dashboard</h1>
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <i class="fa-solid fa-hospital-user"></i>
+        <div><div class="stat-number">{{ total_patients }}</div><div class="stat-label">Total Patients</div></div>
+    </div>
+    <div class="stat-card">
+        <i class="fa-solid fa-user-doctor"></i>
+        <div><div class="stat-number">{{ total_doctors }}</div><div class="stat-label">Total Doctors</div></div>
+    </div>
+    <div class="stat-card">
+        <i class="fa-solid fa-indian-rupee-sign"></i>
+        <div><div class="stat-number">₹{{ total_revenue }}</div><div class="stat-label">Revenue Collected</div></div>
+    </div>
+    <div class="stat-card">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <div><div class="stat-number">₹{{ unpaid_amount }}</div><div class="stat-label">Pending Payments</div></div>
+    </div>
+</div>
+
+<div class="chart-grid">
+    <div class="chart-card">
+        <h3>Appointments per Doctor</h3>
+        <canvas id="doctorChart"></canvas>
+    </div>
+    <div class="chart-card">
+        <h3>Appointments per Department</h3>
+        <canvas id="departmentChart"></canvas>
+    </div>
+</div>
+
+{{ doctor_labels|json_script:"doctor-labels" }}
+{{ doctor_values|json_script:"doctor-values" }}
+{{ department_labels|json_script:"department-labels" }}
+{{ department_values|json_script:"department-values" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+    const doctorLabels = JSON.parse(document.getElementById('doctor-labels').textContent);
+    const doctorValues = JSON.parse(document.getElementById('doctor-values').textContent);
+    const departmentLabels = JSON.parse(document.getElementById('department-labels').textContent);
+    const departmentValues = JSON.parse(document.getElementById('department-values').textContent);
+
+    new Chart(document.getElementById('doctorChart'), {
+        type: 'bar',
+        data: { labels: doctorLabels, datasets: [{ label: 'Appointments', data: doctorValues, backgroundColor: '#1D4ED8' }] },
+        options: { plugins: { legend: { display: false } } },
+    });
+
+    new Chart(document.getElementById('departmentChart'), {
+        type: 'pie',
+        data: {
+            labels: departmentLabels,
+            datasets: [{ data: departmentValues, backgroundColor: ['#1D4ED8', '#0E9488', '#F59E0B', '#8B5CF6', '#EF4444', '#10B981'] }],
+        },
+        options: { plugins: { legend: { position: 'bottom' } } },
+    });
+</script>
+{% endblock %}

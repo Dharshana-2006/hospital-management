@@ -1,0 +1,86 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Book Appointment - HealthPlus Hospital{% endblock %}
+
+{% block content %}
+
+<section class="page-header">
+    <h1>Book Your Appointment</h1>
+    <p>Schedule your visit with our expert doctors</p>
+</section>
+
+<section class="section">
+    <!--
+        NOTE FOR NEXT MODULE:
+        This form is currently just a visual preview (like your original
+        appointment.html) - submitting it does not save anything yet.
+        In the "Patient Module", this will be replaced by a real Django
+        form that requires login and saves the appointment to the
+        database (linked to the Doctor and Patient models).
+    -->
+    <form class="appointment-form" id="appointmentForm">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="fullName">Full Name</label>
+            <input type="text" id="fullName" placeholder="Full name" required>
+        </div>
+
+        <div class="form-group">
+            <label for="age">Age</label>
+            <input type="number" id="age" placeholder="Age" required min="0" max="120">
+        </div>
+
+        <div class="form-group">
+            <label>Gender</label>
+            <div class="radio-row">
+                <label><input type="radio" name="gender" value="male"> Male</label>
+                <label><input type="radio" name="gender" value="female"> Female</label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" placeholder="Phone number">
+        </div>
+
+        <div class="form-group">
+            <label for="doctor">Doctor</label>
+            <select id="doctor">
+                <option value="">Select a doctor</option>
+                <option>Dr. Rajesh Kumar - Cardiologist</option>
+                <option>Dr. Priya Sharma - Neurologist</option>
+                <option>Dr. Arjun Mehta - Orthopedic Surgeon</option>
+            </select>
+        </div>
+
+        <div class="form-group form-row">
+            <div>
+                <label for="apptDate">Date</label>
+                <input type="date" id="apptDate">
+            </div>
+            <div>
+                <label for="apptTime">Time</label>
+                <input type="time" id="apptTime">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="message">Message</label>
+            <textarea id="message" rows="3" placeholder="Anything you'd like the doctor to know?"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary full-width">Submit</button>
+    </form>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Temporary preview behaviour - real booking logic comes in a later module.
+    document.getElementById('appointmentForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        showToast('Appointment booking will be enabled once the Patient Login module is added.');
+    });
+</script>
+{% endblock %}

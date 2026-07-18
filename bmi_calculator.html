@@ -1,0 +1,62 @@
+{% extends 'core/base.html' %}
+
+{% block title %}BMI Calculator - HealthPlus Hospital{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h1>BMI Calculator</h1>
+    <p>Check your Body Mass Index in seconds - just enter your height and weight.</p>
+</section>
+
+<section class="section">
+    <div class="bmi-card">
+        <div class="form-group">
+            <label for="bmiHeight">Height (cm)</label>
+            <input type="number" id="bmiHeight" placeholder="e.g. 170">
+        </div>
+        <div class="form-group">
+            <label for="bmiWeight">Weight (kg)</label>
+            <input type="number" id="bmiWeight" placeholder="e.g. 65">
+        </div>
+        <button type="button" id="calculateBmiBtn" class="btn btn-primary full-width">Calculate BMI</button>
+
+        <div class="bmi-result" id="bmiResult" style="display:none;">
+            <div class="bmi-value" id="bmiValue">-</div>
+            <div class="bmi-category" id="bmiCategory">-</div>
+        </div>
+
+        <p class="helptext" style="margin-top:16px;">
+            BMI Categories: Underweight (&lt; 18.5) &middot; Normal (18.5-24.9) &middot;
+            Overweight (25-29.9) &middot; Obese (30+). This is a general guide only,
+            not a medical diagnosis - consult a doctor for personalised advice.
+        </p>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Simple, fully client-side BMI calculation - no server involved.
+    document.getElementById('calculateBmiBtn').addEventListener('click', function () {
+        const heightCm = parseFloat(document.getElementById('bmiHeight').value);
+        const weightKg = parseFloat(document.getElementById('bmiWeight').value);
+
+        if (!heightCm || !weightKg || heightCm <= 0 || weightKg <= 0) {
+            showToast('Please enter a valid height and weight.');
+            return;
+        }
+
+        const heightM = heightCm / 100;
+        const bmi = weightKg / (heightM * heightM);
+
+        let category = 'Normal weight';
+        if (bmi < 18.5) category = 'Underweight';
+        else if (bmi >= 25 && bmi < 30) category = 'Overweight';
+        else if (bmi >= 30) category = 'Obese';
+
+        document.getElementById('bmiValue').textContent = bmi.toFixed(1);
+        document.getElementById('bmiCategory').textContent = category;
+        document.getElementById('bmiResult').style.display = 'block';
+    });
+</script>
+{% endblock %}
