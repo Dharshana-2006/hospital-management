@@ -1,74 +1,56 @@
 """
-ModelForms used across the Admin Module. Each one just exposes the
-fields an Admin should be able to fill in - Django handles validation
-(e.g. required fields, correct number/email formats) automatically
-based on the model field types from hospital/models.py.
+Forms for the Patient Module.
 """
 from django import forms
-from django.contrib.auth.models import User
+from django.utils import timezone
 
-from hospital.models import Department, Doctor, Patient, Appointment, Bill, Prescription
-
-
-class DepartmentForm(forms.ModelForm):
-    class Meta:
-        model = Department
-        fields = ['name', 'description']
-        widgets = {'description': forms.Textarea(attrs={'rows': 3})}
+from hospital.models import Appointment, Patient
 
 
-class DoctorForm(forms.ModelForm):
-    class Meta:
-        model = Doctor
-        fields = [
-            'name', 'specialization', 'department', 'qualification',
-            'experience_years', 'phone', 'email', 'consultation_fee',
-            'is_available', 'photo',
-        ]
+class AppointmentForm(forms.ModelForm):
+    """Used when a patient books a new appointment."""
 
-
-class PatientForm(forms.ModelForm):
-    """
-    Admin-side edit of a patient's details. Patient ID and linked user
-    account are not editable here - patient_id is auto-generated
-    (Module 2) and the user account is managed through registration.
-    """
-    class Meta:
-        model = Patient
-        fields = ['full_name', 'age', 'gender', 'phone', 'address', 'blood_group']
-        widgets = {'address': forms.Textarea(attrs={'rows': 2})}
-
-
-class AdminAppointmentForm(forms.ModelForm):
-    """Full edit form for an appointment - used by the Admin to reschedule and/or change status."""
     class Meta:
         model = Appointment
-        fields = ['doctor', 'appointment_date', 'appointment_time', 'status', 'reason']
+        fields = ['doctor', 'appointment_date', 'appointment_time', 'reason']
         widgets = {
             'appointment_date': forms.DateInput(attrs={'type': 'date'}),
             'appointment_time': forms.TimeInput(attrs={'type': 'time'}),
-            'reason': forms.Textarea(attrs={'rows': 2}),
+            'reason': forms.Textarea(attrs={'rows': 3, 'placeholder': "Anything you'd like the doctor to know?"}),
         }
 
+    def clean_appointment_date(self):
+        """Don't allow booking an appointment in the past."""
+        date = self.cleaned_data['appointment_date']
+        if date < timezone.localdate():
+            raise forms.ValidationError("Appointment date cannot be in the past.")
+        return date
 
-class BillForm(forms.ModelForm):
+
+class RescheduleForm(forms.ModelForm):
+    """Used when a patient reschedules an existing appointment."""
+
     class Meta:
-        model = Bill
-        fields = ['appointment', 'amount', 'description', 'payment_status']
-
-
-class PrescriptionForm(forms.ModelForm):
-    class Meta:
-        model = Prescription
-        fields = ['medicines', 'notes']
+        model = Appointment
+        fields = ['appointment_date', 'appointment_time']
         widgets = {
-            'medicines': forms.Textarea(attrs={'rows': 4, 'placeholder': 'e.g. Paracetamol 500mg - twice daily for 5 days'}),
-            'notes': forms.Textarea(attrs={'rows': 2}),
+            'appointment_date': forms.DateInput(attrs={'type': 'date'}),
+            'appointment_time': forms.TimeInput(attrs={'type': 'time'}),
         }
 
+    def clean_appointment_date(self):
+        date = self.cleaned_data['appointment_date']
+        if date < timezone.localdate():
+            raise forms.ValidationError("Appointment date cannot be in the past.")
+        return date
 
-class AdminProfileForm(forms.ModelForm):
-    """Lets the logged-in admin edit their own basic account details."""
+
+class PatientProfileForm(forms.ModelForm):
+    """Used on the patient's own Profile page to edit their details."""
+
     class Meta:
-        model = User
-        fields = ['first_name', 'last_name', 'email']
+        model = Patient
+        fields = ['full_name', 'age', 'gender', 'phone', 'address', 'blood_group']
+        widgets = {
+            'address': forms.Textarea(attrs={'rows': 2}),
+        }

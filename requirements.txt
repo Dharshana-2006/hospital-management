@@ -1,0 +1,4 @@
+Django>=4.2,<5.0
+Pillow>=10.0   # required for ImageField (Doctor photo) and QR code image generation
+qrcode>=7.4    # generates the Patient ID QR code
+reportlab>=4.0 # generates PDF prescriptions and invoices

@@ -1,21 +1,19 @@
-"""
-Main URL configuration for the HMS project.
-This file just points to each app's own urls.py, so the project
-stays organized as we add more modules (patients, doctors, appointments...).
-"""
-from django.contrib import admin
-from django.urls import path, include
-from django.conf import settings
-from django.conf.urls.static import static
+from django.urls import path
+from . import views
+
+app_name = 'patientportal'
 
 urlpatterns = [
-    path('admin/', admin.site.urls),          # Django's built-in admin panel
-    path('', include('core.urls')),           # Public site: Home, About, Services...
-    path('accounts/', include('accounts.urls')),      # MODULE 3: register/login/logout/password-reset
-    path('patient/', include('patientportal.urls')),  # MODULE 4: patient dashboard, booking, records, billing
-    path('admin-panel/', include('adminpanel.urls')), # MODULE 5: admin dashboard & management
+    path('', views.dashboard, name='dashboard'),
+    path('doctors/', views.doctor_list, name='doctor_list'),
+    path('appointments/book/', views.book_appointment, name='book_appointment'),
+    path('appointments/', views.appointment_history, name='appointment_history'),
+    path('appointments/<int:pk>/cancel/', views.cancel_appointment, name='cancel_appointment'),
+    path('appointments/<int:pk>/reschedule/', views.reschedule_appointment, name='reschedule_appointment'),
+    path('records/', views.medical_records, name='medical_records'),
+    path('records/<int:pk>/download/', views.download_prescription_pdf, name='download_prescription_pdf'),
+    path('billing/', views.billing_history, name='billing_history'),
+    path('billing/<int:pk>/download/', views.download_invoice_pdf, name='download_invoice_pdf'),
+    path('profile/', views.profile, name='profile'),
+    path('profile/qr-code/', views.patient_qr_code, name='patient_qr_code'),
 ]
-
-# Serve uploaded/media files during development (patient photos, PDFs, etc. - added later)
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
